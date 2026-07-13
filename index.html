@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Permission Requests Dashboard</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        background: linear-gradient(180deg, #f4f8fc 0%, #eef5fb 100%);
+        color: #333333;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="error-overlay" style="display:none; position:fixed; inset:0; background:#fff; color:#b91c1c; font-family:monospace; white-space:pre-wrap; padding:24px; overflow:auto; z-index:99999;"></div>
+    <script>
+      window.addEventListener('error', function (e) {
+        var overlay = document.getElementById('error-overlay');
+        overlay.style.display = 'block';
+        overlay.textContent += 'ERROR: ' + e.message + '\n' + (e.filename ? (e.filename + ':' + e.lineno + ':' + e.colno) : '') + '\n\n';
+      });
+    </script>
+    <script>
+      function showOverlayError(prefix, err) {
+        var overlay = document.getElementById('error-overlay');
+        overlay.style.display = 'block';
+        overlay.textContent += prefix + ': ' + (err && err.message ? err.message : err) + '\n' + (err && err.stack ? err.stack : '') + '\n\n';
+      }
+
+      fetch('permission-requests-dashboard-proposal.jsx?v=' + Date.now(), { cache: 'no-store' })
+        .then(function (res) { return res.text(); })
+        .then(function (src) {
+          var compiled = Babel.transform(src, {
+            presets: [['react', { runtime: 'classic' }]],
+            filename: 'permission-requests-dashboard-proposal.jsx',
+          }).code;
+          var script = document.createElement('script');
+          script.textContent = compiled;
+          document.body.appendChild(script);
+
+          var root = ReactDOM.createRoot(document.getElementById('root'));
+          root.render(React.createElement(window.PermissionRequestsDashboardProposal));
+        })
+        .catch(function (err) { showOverlayError('LOAD/RENDER ERROR', err); });
+    </script>
+  </body>
+</html>
